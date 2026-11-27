@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MarioQuiz — Juego</title>
+    <style>
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background: #071310;
+        }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: pixelated;
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas" width="640" height="480">
+        <p>Tu navegador no admite el elemento canvas.</p>
+    </canvas>
+
+    <!-- Motor del juego -->
+    <script src="Enjine/core.js"></script>
+    <script src="Enjine/gameCanvas.js"></script>
+    <script src="Enjine/keyboardInput.js"></script>
+    <script src="Enjine/resources.js"></script>
+    <script src="Enjine/drawable.js"></script>
+    <script src="Enjine/state.js"></script>
+    <script src="Enjine/gameTimer.js"></script>
+    <script src="Enjine/camera.js"></script>
+    <script src="Enjine/drawableManager.js"></script>
+    <script src="Enjine/sprite.js"></script>
+    <script src="Enjine/spriteFont.js"></script>
+    <script src="Enjine/frameSprite.js"></script>
+    <script src="Enjine/animatedSprite.js"></script>
+    <script src="Enjine/collideable.js"></script>
+    <script src="Enjine/application.js"></script>
+
+    <!-- Código del juego -->
+    <script src="code/setup.js"></script>
+    <script src="code/spriteCuts.js"></script>
+    <script src="code/level.js"></script>
+    <script src="code/backgroundGenerator.js"></script>
+    <script src="code/backgroundRenderer.js"></script>
+    <script src="code/improvedNoise.js"></script>
+    <script src="code/notchSprite.js"></script>
+    <script src="code/character.js"></script>
+    <script src="code/levelRenderer.js"></script>
+    <script src="code/levelGenerator.js"></script>
+    <script src="code/spriteTemplate.js"></script>
+    <script src="code/enemy.js"></script>
+    <script src="code/fireball.js"></script>
+    <script src="code/sparkle.js"></script>
+    <script src="code/coinAnim.js"></script>
+    <script src="code/mushroom.js"></script>
+    <script src="code/particle.js"></script>
+    <script src="code/fireFlower.js"></script>
+    <script src="code/bulletBill.js"></script>
+    <script src="code/flowerEnemy.js"></script>
+    <script src="code/shell.js"></script>
+
+    <script src="code/titleState.js"></script>
+    <script src="code/loadingState.js"></script>
+    <script src="code/loseState.js"></script>
+    <script src="code/winState.js"></script>
+    <script src="code/mapState.js"></script>
+    <script src="code/levelState.js"></script>
+
+    <script src="code/music.js"></script>
+
+    <!-- Puente con la interfaz: estado, estadísticas y controles -->
+    <script>
+        (function () {
+            "use strict";
+
+            function post(type, extra) {
+                var message = { source: "marioquiz", type: type };
+                var key;
+
+                if (extra) {
+                    for (key in extra) {
+                        if (Object.prototype.hasOwnProperty.call(extra, key)) {
+                            message[key] = extra[key];
+                        }
+                    }
+                }
+
+                try {
+                    if (window.parent && window.parent !== window) {
+                        window.parent.postMessage(message, "*");
+                    }
+                } catch (error) {
+                    // La interfaz no está disponible; el juego sigue funcionando.
+                }
+            }
+
+            function dispatchKey(keyCode, down) {
+                var event = new KeyboardEvent(down ? "keydown" : "keyup", {
+                    bubbles: true,
+                    cancelable: true
+                });
+
+                Object.defineProperty(event, "keyCode", {
+                    get: function () { return keyCode; }
+                });
+                Object.defineProperty(event, "which", {
+                    get: function () { return keyCode; }
+                });
+
+                document.dispatchEvent(event);
+            }
+
+            function pressKey(keyCode, duration) {
+                dispatchKey(keyCode, true);
+                window.setTimeout(function () {
+                    dispatchKey(keyCode, false);
+                }, duration || 120);
+            }
+
+            window.addEventListener("DOMContentLoaded", function () {
+                var app = new Enjine.Application();
+                app.Initialize(new Mario.LoadingState(), 320, 240);
+
+                var originalChangeState = Enjine.GameStateContext.prototype.ChangeState;
+                var currentState = "loading";
+                var winCounted = false;
+                var lastStats = "";
+                var pausedByBridge = false;
+                var pendingPower = null;
+
+                function collectStats() {
+                    if (!Mario.MarioCharacter) {
+                        return null;
+                    }
+
+                    var map = Mario.GlobalMapState;
+
+                    return {
+                        lives: Mario.MarioCharacter.Lives,
+                        coins: Mario.MarioCharacter.Coins,
+                        world: map ? map.WorldNumber + 1 : 1,
+                        level: currentState === "level" ? Mario.MarioCharacter.LevelString : "Mapa",
+                        power: Mario.MarioCharacter.Fire ? "Fuego" : (Mario.MarioCharacter.Large ? "Grande" : "Pequeño"),
+                        state: currentState
+                    };
+                }
+
+                function postStats(force) {
+                    var stats = collectStats();
+                    var serialized;
+
+                    if (!stats) {
+                        return;
+                    }
+
+                    serialized = JSON.stringify(stats);
+                    if (!force && serialized === lastStats) {
+                        return;
+                    }
+
+                    lastStats = serialized;
+                    post("stats", stats);
+                }
+
+                function setPaused(paused) {
+                    if (paused === pausedByBridge) {
+                        return;
+                    }
+                    pausedByBridge = paused;
+
+                    if (paused) {
+                        app.timer.Stop();
+                        if (Mario.CurrentMusic) {
+                            Mario.CurrentMusic.pause();
+                        }
+                    } else {
+                        app.timer.Start();
+                        if (Mario.CurrentMusic) {
+                            var promise = Mario.CurrentMusic.play();
+                            if (promise && typeof promise.catch === "function") {
+                                promise.catch(function () {});
+                            }
+                        }
+                    }
+                }
+
+                /* El quiz se pide antes de conceder el poder. El juego queda
+                   congelado hasta que la interfaz envíe quiz-result. */
+                function requestPower(type, character, original) {
+                    if (pendingPower) {
+                        return;
+                    }
+
+                    var token = {};
+                    pendingPower = { token: token, type: type, character: character, original: original };
+                    post("quiz-request", {
+                        item: type === "flower" ? "Flor de fuego" : "Hongo"
+                    });
+
+                    // Si se abre este archivo sin la interfaz, el poder se
+                    // concede igualmente para no bloquear el juego. El token
+                    // evita que un temporizador antiguo conceda un poder nuevo.
+                    window.setTimeout(function () {
+                        if (pendingPower && pendingPower.token === token) {
+                            var waiting = pendingPower;
+                            pendingPower = null;
+                            waiting.original.call(waiting.character);
+                        }
+                    }, 15000);
+                }
+
+                var originalGetMushroom = Mario.Character.prototype.GetMushroom;
+                var originalGetFlower = Mario.Character.prototype.GetFlower;
+
+                Mario.Character.prototype.GetMushroom = function () {
+                    if (!pendingPower && this.DeathTime <= 0 && !this.Large) {
+                        requestPower("mushroom", this, originalGetMushroom);
+                        return;
+                    }
+                    return originalGetMushroom.call(this);
+                };
+
+                Mario.Character.prototype.GetFlower = function () {
+                    if (!pendingPower && this.DeathTime <= 0 && !this.Fire) {
+                        requestPower("flower", this, originalGetFlower);
+                        return;
+                    }
+                    return originalGetFlower.call(this);
+                };
+
+                function setMuted(muted) {
+                    Mario.SetMusicVolume(muted ? 0 : 0.6);
+
+                    var sounds = Enjine.Resources.Sounds || {};
+                    var name;
+                    var channels;
+                    var i;
+
+                    for (name in sounds) {
+                        if (!Object.prototype.hasOwnProperty.call(sounds, name)) {
+                            continue;
+                        }
+                        channels = sounds[name];
+                        for (i = 0; i < channels.length; i++) {
+                            if (channels[i]) {
+                                channels[i].volume = muted ? 0 : 1;
+                            }
+                        }
+                    }
+                }
+
+                Enjine.GameStateContext.prototype.ChangeState = function (newState) {
+                    originalChangeState.call(this, newState);
+
+                    var name = "";
+
+                    if (newState instanceof Mario.LevelState) {
+                        name = "level";
+                        winCounted = false;
+                    } else if (newState instanceof Mario.TitleState) {
+                        name = "title";
+                    } else if (newState instanceof Mario.MapState) {
+                        name = "map";
+                    } else if (newState instanceof Mario.WinState) {
+                        name = "win";
+                    } else if (newState instanceof Mario.LoseState) {
+                        name = "lose";
+                    }
+
+                    currentState = name;
+                    post("state", { state: name });
+                    postStats(true);
+                };
+
+                window.setInterval(function () {
+                    if (!winCounted && window.Mario && Mario.MarioCharacter && Mario.MarioCharacter.WinTime > 0) {
+                        winCounted = true;
+                        post("level-complete");
+                    }
+                    postStats(false);
+                }, 400);
+
+                document.addEventListener("pointerdown", function () {
+                    try {
+                        window.focus();
+                    } catch (error) {
+                        // Sin problema.
+                    }
+                });
+
+                window.addEventListener("message", function (event) {
+                    var data = event.data;
+
+                    if (event.source !== window.parent || !data || data.source !== "marioquiz") {
+                        return;
+                    }
+
+                    if (data.type === "start") {
+                        pressKey(83, 160);
+                    } else if (data.type === "key") {
+                        dispatchKey(data.keyCode, Boolean(data.down));
+                    } else if (data.type === "pause") {
+                        setPaused(Boolean(data.paused));
+                    } else if (data.type === "mute") {
+                        setMuted(Boolean(data.muted));
+                    } else if (data.type === "quiz-result") {
+                        if (pendingPower) {
+                            var waiting = pendingPower;
+                            pendingPower = null;
+
+                            if (data.correct) {
+                                waiting.original.call(waiting.character);
+                            } else {
+                                try {
+                                    Enjine.Resources.PlaySound("bump");
+                                } catch (error) {
+                                    // El efecto es opcional.
+                                }
+                            }
+                        }
+                    }
+                });
+
+                post("ready");
+                postStats(true);
+            });
+        })();
+    </script>
+</body>
+</html>

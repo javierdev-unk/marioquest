@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="MarioQuiz: una aventura de ocho mundos donde cada hongo es una oportunidad para aprender.">
+    <title>MarioQuiz — Aprende jugando</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%23123b31'/%3E%3Cpath d='M12 4.4l2.1 4.4 4.8.7-3.5 3.4.8 4.8L12 15.5l-4.2 2.2.8-4.8-3.5-3.4 4.8-.7L12 4.4z' fill='%23f5c44b'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+
+    <!-- =====================================================
+         Portada
+         ===================================================== -->
+    <div id="home-view" class="view">
+        <div class="wrap">
+            <header class="site-header">
+                <a class="brand" href="#inicio" aria-label="MarioQuiz, volver al inicio">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2.6l2.8 5.9 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4L3 9.4l6.4-.9L12 2.6z"/>
+                        </svg>
+                    </span>
+                    <span class="brand-text">
+                        <strong>MarioQuiz</strong>
+                        <small>Aprende jugando</small>
+                    </span>
+                </a>
+
+                <nav class="site-nav" aria-label="Navegación principal">
+                    <a href="#niveles">Los 8 mundos</a>
+                    <button class="nav-link" type="button" data-open-how>Cómo jugar</button>
+                    <button class="btn btn-ghost btn-sm" type="button" data-open-start>Empezar ahora</button>
+                </nav>
+            </header>
+
+            <main id="main">
+                <section id="inicio" class="hero" aria-labelledby="hero-title">
+                    <div class="hero-head">
+                        <div>
+                            <p class="eyebrow"><span class="eyebrow-dot"></span> Tu próxima misión comienza aquí</p>
+                            <h1 id="hero-title">Aprende. Juega. <span class="accent">Conquista.</span></h1>
+                            <p class="hero-sub">Salta, reúne monedas y responde para convertirte en Mario.</p>
+                        </div>
+                        <span class="status-pill"><i aria-hidden="true"></i> Listo para aprender jugando</span>
+                    </div>
+
+                    <div class="setup-grid">
+                        <article class="hero-card" aria-labelledby="adventure-title">
+                            <div class="scene" aria-hidden="true">
+                                <span class="scene-sky"></span>
+                                <span class="scene-sun"></span>
+                                <span class="scene-cloud c1"></span>
+                                <span class="scene-cloud c2"></span>
+                                <span class="scene-ridge r3"></span>
+                                <span class="scene-ridge r2"></span>
+                                <span class="scene-ridge r1"></span>
+                                <span class="scene-ground"></span>
+                                <span class="scene-grid"></span>
+                                <span class="scene-coin coin-1"></span>
+                                <span class="scene-coin coin-2"></span>
+                                <span class="scene-coin coin-3"></span>
+                            </div>
+
+                            <div class="hero-card-top">
+                                <span class="chip chip-light">Aventura 2D</span>
+                                <span class="chip chip-dark">8 mundos · Una misión</span>
+                            </div>
+
+                            <div class="hero-card-body">
+                                <p class="eyebrow eyebrow-light">Mundo 01 · La chispa</p>
+                                <h2 id="adventure-title">El conocimiento<br>te da poderes.</h2>
+                                <p>Recoge un hongo y responde para crecer. Acierto, poder para ti; fallo, el hongo se pierde. ¿Listo para la aventura?</p>
+
+                                <div class="hero-card-actions">
+                                    <button class="btn btn-accent" type="button" data-open-start>
+                                        Probar aventura
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M5 12h14M13 6l6 6-6 6"/>
+                                        </svg>
+                                    </button>
+                                    <div class="hero-stats" aria-label="Datos de la aventura">
+                                        <div><strong>8</strong><span>mundos</span></div>
+                                        <div><strong>3</strong><span>vidas</span></div>
+                                        <div><strong>10s</strong><span>por hongo</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <aside class="setup-panel" aria-labelledby="setup-title">
+                            <div class="panel-head">
+                                <p class="eyebrow">Para mentes curiosas</p>
+                                <h2 id="setup-title">Diseña tu aventura</h2>
+                                <p>Elige qué repasar y a qué nivel. El quiz aparecerá al recoger cada hongo.</p>
+                            </div>
+
+                            <form id="setup-form" novalidate>
+                                <fieldset class="field">
+                                    <legend><span class="step" aria-hidden="true">01</span> ¿Sobre qué trata la aventura?</legend>
+                                    <div class="select-wrap">
+                                        <select id="topic" name="topic" aria-label="Tema de la aventura">
+                                            <option value="Bases de datos">Bases de datos</option>
+                                            <option value="Matemáticas">Matemáticas</option>
+                                            <option value="Ciencias naturales">Ciencias naturales</option>
+                                            <option value="Historia">Historia</option>
+                                            <option value="Lengua y literatura">Lengua y literatura</option>
+                                            <option value="Programación">Programación</option>
+                                            <option value="Personalizado">Personalizado</option>
+                                        </select>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M6 9l6 6 6-6"/>
+                                        </svg>
+                                    </div>
+                                </fieldset>
+
+                                <fieldset class="field">
+                                    <legend><span class="step" aria-hidden="true">02</span> Dificultad de las preguntas</legend>
+                                    <div class="segmented" role="radiogroup" aria-label="Dificultad">
+                                        <label>
+                                            <input type="radio" name="difficulty" value="Básico">
+                                            <span>Básico</span>
+                                        </label>
+                                        <label>
+                                            <input type="radio" name="difficulty" value="Intermedio" checked>
+                                            <span>Intermedio</span>
+                                        </label>
+                                        <label>
+                                            <input type="radio" name="difficulty" value="Avanzado">
+                                            <span>Avanzado</span>
+                                        </label>
+                                    </div>
+                                </fieldset>
+
+                                <fieldset class="field">
+                                    <legend><span class="step" aria-hidden="true">03</span> Controles del juego</legend>
+                                    <div class="control-list">
+                                        <div><span class="kbd-hints"><span class="kbd">←</span><span class="kbd">→</span></span><span>Moverte</span></div>
+                                        <div><span class="kbd-hints"><span class="kbd">S</span></span><span>Saltar / entrar al nivel</span></div>
+                                        <div><span class="kbd-hints"><span class="kbd">A</span></span><span>Disparar (con flor)</span></div>
+                                    </div>
+                                </fieldset>
+
+                                <button class="btn btn-primary btn-block" type="submit">
+                                    Comenzar la aventura
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M5 12h14M13 6l6 6-6 6"/>
+                                    </svg>
+                                </button>
+                                <p class="fineprint">Sin registro. Tu nombre y elecciones se guardan en este dispositivo.</p>
+                            </form>
+                        </aside>
+                    </div>
+
+                    <section class="features" aria-label="Cómo funciona">
+                        <article class="feature">
+                            <span class="feature-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                                    <circle cx="12" cy="12" r="8.5"/>
+                                    <path d="M12 7.5v9M9.8 10c.4-.8 1.2-1.3 2.2-1.3 1.2 0 2.2.6 2.2 1.6 0 2.1-4.4 1.1-4.4 3.2 0 .9 1 1.5 2.2 1.5 1 0 1.8-.4 2.2-1.2"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <h3>Recolecta monedas</h3>
+                                <p>Cada moneda suma puntos.</p>
+                            </div>
+                        </article>
+                        <article class="feature">
+                            <span class="feature-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+                                    <path d="M13 2 4.5 13.5H11l-1 8.5L19.5 10H13l0-8z"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <h3>Responde y gana poderes</h3>
+                                <p>10 segundos por hongo. El juego se detiene mientras respondes.</p>
+                            </div>
+                        </article>
+                        <article class="feature">
+                            <span class="feature-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="4" width="18" height="12" rx="2"/>
+                                    <path d="M8 20h8M12 16v4"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <h3>Ocho mundos que vencer</h3>
+                                <p>Llega al final y rescata a la princesa.</p>
+                            </div>
+                        </article>
+                    </section>
+
+                    <section id="niveles" class="levels" aria-labelledby="levels-title">
+                        <div class="section-head">
+                            <div>
+                                <p class="eyebrow">El camino</p>
+                                <h2 id="levels-title">Un camino. Ocho mundos.</h2>
+                            </div>
+                            <p class="section-note">El progreso se actualiza solo →</p>
+                        </div>
+                        <div class="level-rail-wrap">
+                            <ol class="level-rail" id="home-level-rail" aria-label="Los ocho mundos de la aventura"></ol>
+                        </div>
+                    </section>
+                </section>
+            </main>
+
+            <footer class="site-footer">
+                <p>© 2026 MarioQuiz. El conocimiento te da poderes.</p>
+                <p class="kbd-hints" aria-label="Controles del juego">
+                    <span class="kbd">←</span><span class="kbd">→</span> Mover
+                    <span class="kbd">S</span> Saltar / entrar
+                    <span class="kbd">A</span> Disparar
+                </p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- =====================================================
+         Vista de juego
+         ===================================================== -->
+    <div id="play-view" class="view play-view" hidden>
+        <header class="play-hud">
+            <div class="hud-left">
+                <a class="brand brand-sm" href="#inicio" aria-label="MarioQuiz">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2.6l2.8 5.9 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4L3 9.4l6.4-.9L12 2.6z"/>
+                        </svg>
+                    </span>
+                    <span class="brand-text"><strong>MarioQuiz</strong></span>
+                </a>
+                <span class="hud-divider" aria-hidden="true"></span>
+                <span class="hud-topic" id="hud-topic">Bases de datos · Intermedio</span>
+            </div>
+
+            <div class="hud-center">
+                <div class="hud-progress" id="hud-progress" role="progressbar" aria-label="Progreso de la aventura" aria-valuemin="1" aria-valuemax="8" aria-valuenow="1"></div>
+                <span class="hud-level" id="hud-level">Mundo 1 de 8</span>
+            </div>
+
+            <div class="hud-right">
+                <span class="hud-stats" aria-label="Estadísticas del juego">
+                    <span class="hud-stat"><i aria-hidden="true">♥</i><b id="hud-lives">3</b></span>
+                    <span class="hud-stat"><i aria-hidden="true">●</i><b id="hud-coins">0</b></span>
+                    <span class="hud-power" id="hud-power">Pequeño</span>
+                </span>
+                <span class="player-chip">
+                    <span class="avatar" id="hud-avatar" aria-hidden="true">J</span>
+                    <span id="hud-player">Jugador</span>
+                </span>
+                <button class="icon-btn" id="btn-mute" type="button" aria-label="Silenciar sonido" title="Silenciar sonido">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M11 5 6 9H3v6h3l5 4V5z"/>
+                        <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>
+                    </svg>
+                </button>
+                <button class="icon-btn" id="btn-pause" type="button" aria-label="Pausar juego" title="Pausar juego">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <rect x="6" y="5" width="4" height="14" rx="1"/>
+                        <rect x="14" y="5" width="4" height="14" rx="1"/>
+                    </svg>
+                </button>
+                <button class="icon-btn" id="btn-fullscreen" type="button" aria-label="Pantalla completa" title="Pantalla completa">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5"/>
+                    </svg>
+                </button>
+                <button class="btn-exit" id="btn-exit" type="button">Salir</button>
+            </div>
+        </header>
+
+        <main class="play-main">
+            <div class="stage-wrap">
+                <div class="game-stage" id="game-stage" tabindex="-1">
+                    <div class="game-screen" id="game-screen">
+                        <div class="game-placeholder" id="game-placeholder">
+                            <span class="placeholder-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M8 5.5v13l10-6.5-10-6.5z"/>
+                                </svg>
+                            </span>
+                            <h2>Tu juego va aquí</h2>
+                            <p>Conecta tu juego con <code>Quest.mountGame()</code> o usa el adaptador de Mario incluido.</p>
+                        </div>
+
+                        <div class="stage-overlay" id="stage-overlay" hidden>
+                            <div class="stage-overlay-card">
+                                <p class="eyebrow" id="overlay-eyebrow">Preparando la aventura</p>
+                                <h2 id="overlay-title">Cargando…</h2>
+                                <p id="overlay-text">Un momento mientras se prepara el mundo.</p>
+                                <button class="btn btn-accent" id="overlay-action" type="button" hidden>Empezar</button>
+                                <p class="overlay-note" id="overlay-note"></p>
+                            </div>
+                        </div>
+
+                        <div class="stage-hud" id="stage-hud" hidden aria-label="Estadísticas del juego">
+                            <span class="stage-hud-chip" id="stage-hud-world">Mundo 1/8</span>
+                            <span class="stage-hud-chip">♥ <b id="stage-hud-lives">3</b></span>
+                            <span class="stage-hud-chip">● <b id="stage-hud-coins">0</b></span>
+                        </div>
+
+                        <button class="game-menu-btn" id="btn-game-menu" type="button" aria-label="Abrir opciones del juego" title="Opciones" hidden>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="3"/>
+                                <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06-2 2-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.56V21h-2.8v-.1a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06-2-2 .06-.06A1.7 1.7 0 0 0 7.4 15a1.7 1.7 0 0 0-1.56-1H5v-2.8h.1a1.7 1.7 0 0 0 1.55-1.1 1.7 1.7 0 0 0-.34-1.87l-.06-.06 2-2 .06.06a1.7 1.7 0 0 0 1.87.34H10a1.7 1.7 0 0 0 1-1.56V5h2.8v.1a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06 2 2-.06.06a1.7 1.7 0 0 0-.34 1.87V10a1.7 1.7 0 0 0 1.56 1H21v2.8h-.1a1.7 1.7 0 0 0-1.5 1.2z"/>
+                            </svg>
+                        </button>
+
+                        <div class="game-menu" id="game-menu" hidden>
+                            <div class="game-menu-card" role="dialog" aria-modal="true" aria-labelledby="game-menu-title">
+                                <p class="eyebrow">Ajustes rápidos</p>
+                                <h2 id="game-menu-title">Opciones del juego</h2>
+                                <p class="game-menu-sub">El juego está en pausa mientras estés aquí.</p>
+                                <div class="game-menu-options">
+                                    <button type="button" id="menu-resume" data-autofocus>Reanudar partida</button>
+                                    <button type="button" id="menu-pause">Pausar juego</button>
+                                    <button type="button" id="menu-sound">Sonido: activado</button>
+                                    <button type="button" id="menu-fullscreen">Salir de pantalla completa</button>
+                                    <button type="button" id="menu-touch">Controles táctiles: automáticos</button>
+                                    <button type="button" id="menu-vibration">Vibración: activada</button>
+                                    <button type="button" id="menu-restart">Reiniciar partida</button>
+                                    <button type="button" id="menu-help">Ver controles</button>
+                                    <button type="button" id="menu-exit" class="is-danger">Salir al inicio</button>
+                                </div>
+                                <button class="game-menu-close" id="menu-close" type="button">Cerrar menú</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="touch-layer" id="touch-layer" aria-hidden="true">
+                        <div class="touch-pad">
+                            <div class="joystick" id="joystick" role="group" aria-label="Control direccional">
+                                <span class="joystick-ring" aria-hidden="true"></span>
+                                <span class="joystick-knob" id="joystick-knob" aria-hidden="true"></span>
+                            </div>
+                            <span class="touch-label">Mover</span>
+                        </div>
+                        <div class="touch-actions">
+                            <button class="touch-btn touch-btn-run" type="button" data-touch-action="run" aria-label="Correr">Correr</button>
+                            <button class="touch-btn touch-btn-fire" type="button" data-touch-action="fire" aria-label="Arrojar fuego">Fuego</button>
+                            <button class="touch-btn touch-btn-jump" type="button" data-touch-action="jump" aria-label="Saltar">Saltar</button>
+                        </div>
+                        <p class="touch-note">En el juego original, correr y lanzar fuego comparten la tecla A.</p>
+                    </div>
+                </div>
+
+                <div class="stage-hint">
+                    <span id="stage-status">Haz clic en el juego para tomar el control.</span>
+                    <span class="kbd-hints">
+                        <span class="kbd">←</span><span class="kbd">→</span> Mover
+                        <span class="kbd">S</span> Saltar / entrar
+                        <span class="kbd">A</span> Correr / fuego
+                    </span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- =====================================================
+         Modales
+         ===================================================== -->
+    <div class="modal-root" id="modal-root" hidden>
+        <div class="modal-backdrop" data-close-modal></div>
+
+        <section class="modal" id="start-modal" role="dialog" aria-modal="true" aria-labelledby="start-title" hidden>
+            <button class="modal-close" type="button" data-close-modal aria-label="Cerrar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18"/>
+                </svg>
+            </button>
+            <p class="eyebrow">El comienzo de algo grande</p>
+            <h2 id="start-title">Tu aventura te espera.</h2>
+            <p class="modal-sub" id="start-summary">Bases de datos · Intermedio · 8 mundos</p>
+
+            <form id="start-form" novalidate>
+                <label class="field-label" for="player-name">¿Cómo te llamas?</label>
+                <input class="text-input" id="player-name" name="player" type="text" maxlength="18" placeholder="Escribe tu nombre o alias" autocomplete="nickname" data-autofocus required>
+                <p class="input-error" id="name-error" hidden>Escribe un nombre para continuar.</p>
+
+                <div class="info-box">
+                    Juegas con 3 vidas. Al recoger un hongo o una flor, el juego se pausa y tienes 10 segundos para responder. Acierto: poder. Fallo o tiempo agotado: te quedas sin poder.
+                </div>
+
+                <button class="btn btn-accent btn-block" type="submit">
+                    ¡Empezar a jugar!
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6"/>
+                    </svg>
+                </button>
+            </form>
+        </section>
+
+        <section class="modal" id="how-modal" role="dialog" aria-modal="true" aria-labelledby="how-title" hidden>
+            <button class="modal-close" type="button" data-close-modal aria-label="Cerrar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18"/>
+                </svg>
+            </button>
+            <p class="eyebrow">Cómo jugar</p>
+            <h2 id="how-title">Tres pasos. Cero complicaciones.</h2>
+            <p class="modal-sub">La aventura está pensada para jugarse en sesiones cortas.</p>
+
+            <div class="how-list">
+                <div class="how-step">
+                    <span class="how-num" aria-hidden="true">1</span>
+                    <div>
+                        <h3>Elige tu misión</h3>
+                        <p>Selecciona un tema y una dificultad. Cada partida se adapta a lo que quieres practicar.</p>
+                    </div>
+                </div>
+                <div class="how-step">
+                    <span class="how-num" aria-hidden="true">2</span>
+                    <div>
+                        <h3>Muévete y responde</h3>
+                        <p>Usa las flechas para moverte, <b>S</b> para saltar y <b>A</b> para disparar. Al recoger un hongo aparecerá un quiz del tema elegido.</p>
+                    </div>
+                </div>
+                <div class="how-step">
+                    <span class="how-num" aria-hidden="true">3</span>
+                    <div>
+                        <h3>Llega al final</h3>
+                        <p>Completa los ocho mundos y rescata a la princesa. Tu nombre y elecciones se guardan en este dispositivo.</p>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-primary btn-block" type="button" data-close-modal data-autofocus>Entendido</button>
+        </section>
+
+        <section class="modal" id="result-modal" role="dialog" aria-modal="true" aria-labelledby="result-title" hidden>
+            <button class="modal-close" type="button" data-close-modal aria-label="Cerrar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18"/>
+                </svg>
+            </button>
+            <p class="eyebrow" id="result-eyebrow">Aventura finalizada</p>
+            <h2 id="result-title">Cada intento te hace mejor.</h2>
+
+            <div class="result-stats">
+                <div><strong id="result-level">1/8</strong><span>mundo</span></div>
+                <div><strong id="result-coins">0</strong><span>monedas</span></div>
+                <div><strong id="result-player">Jugador</strong><span>jugador</span></div>
+            </div>
+
+            <p class="result-note" id="result-note">✓ Tu resultado quedó guardado en este dispositivo.</p>
+
+            <div class="modal-actions">
+                <button class="btn btn-accent btn-block" id="btn-retry" type="button" data-autofocus>Reintentar</button>
+                <button class="btn btn-ghost btn-block" id="btn-home" type="button">Volver al inicio</button>
+            </div>
+        </section>
+
+        <section class="modal quiz-modal" id="quiz-modal" role="dialog" aria-modal="true" aria-labelledby="quiz-title" hidden>
+            <div class="quiz-top">
+                <span class="quiz-badge" id="quiz-badge">Hongo · Bases de datos</span>
+                <span class="quiz-timer" id="quiz-timer" aria-label="Segundos restantes">10</span>
+            </div>
+            <div class="quiz-timebar" role="progressbar" aria-label="Tiempo restante" aria-valuemin="0" aria-valuemax="10" aria-valuenow="10">
+                <span id="quiz-timebar-fill"></span>
+            </div>
+
+            <p class="eyebrow" id="quiz-eyebrow">Pregunta de repaso</p>
+            <h2 id="quiz-title">…</h2>
+            <p class="modal-sub" id="quiz-hint">El juego está en pausa. Responde antes de que se acabe el tiempo para conseguir el poder.</p>
+
+            <div class="quiz-options" id="quiz-options"></div>
+
+            <p class="quiz-feedback" id="quiz-feedback" hidden></p>
+            <button class="quiz-skip" id="quiz-skip" type="button">Saltar pregunta (sin poder)</button>
+        </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="assets/js/quiz-bank.js"></script>
+    <script src="assets/js/app.js"></script>
+</body>
+</html>

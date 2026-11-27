@@ -1,0 +1,88 @@
+# MarioQuiz
+
+Clon de *Infinite Mario* (Notch / Markus Persson) adaptado como plataforma educativa: una interfaz web moderna envuelve al juego original y añade un quiz cuando Mario recoge un hongo o una flor.
+
+## Cómo jugar
+
+1. Abre `index.html` en un navegador moderno (o sírvelo con un servidor local).
+2. Elige el **tema** y la **dificultad**, y escribe tu nombre.
+3. Pulsa **Empezar partida** (o la tecla **S**) en la pantalla de título del juego.
+4. En el mapa usa las **flechas** para moverte y **S** para entrar a un nivel.
+5. En el nivel: **← →** mover, **S** saltar, **A** correr y disparar si tienes la flor.
+
+### En móvil
+
+La interfaz detecta pantallas táctiles y muestra un **joystick**, un botón de **saltar** y botones de **correr** y **fuego**, además de un HUD compacto y un botón de **opciones** sobre el juego.
+
+- El joystick mueve a Mario en las cuatro direcciones (en el mapa sirve para elegir nivel).
+- **Saltar** equivale a `S` (también sirve para entrar al nivel desde el mapa).
+- **Correr** y **Fuego** equivalen a `A`: en el juego original esa tecla hace ambas cosas. Si mantienes *Correr*, suelta para lanzar fuego.
+- El botón de engranaje abre el menú y **pausa el juego**: reanudar, pausar, sonido, pantalla completa, controles táctiles, vibración, reiniciar, ver controles y salir.
+- En pantalla completa los controles se adaptan: **vertical** los deja abajo y **horizontal** a los lados. El cambio de orientación se detecta midiendo la ventana (con `ResizeObserver`), así que funciona aunque entres en pantalla completa y luego rotes el móvil. En iOS, donde la API de pantalla completa no está disponible, se activa un modo simulado que ocupa toda la ventana.
+- Puedes forzar u ocultar los controles táctiles desde el menú (`Quest.setTouchMode("on" | "off" | "auto")`). La preferencia se guarda en `localStorage`.
+
+### Quiz del hongo
+
+Al recoger un hongo (o una flor de fuego):
+
+- El juego se **pausa por completo** (temporizador, enemigos y música).
+- Aparece una pregunta del **tema elegido** antes de entrar al juego, con la dificultad seleccionada cuando hay preguntas de ese nivel.
+- Tienes **10 segundos**. El temporizador baja en la interfaz.
+- **Acierto:** se concede el poder y el juego se reanuda.
+- **Fallo o tiempo agotado:** el hongo se pierde, no hay poder y el juego se reanuda.
+
+El banco de preguntas está en `assets/js/quiz-bank.js`. Temas incluidos: Bases de datos, Matemáticas, Ciencias naturales, Historia, Lengua y literatura, Programación y Personalizado.
+
+## Progreso
+
+La barra sigue los **8 mundos reales** del juego (el mapa genera cada mundo y el mundo 8 termina con el rescate). El HUD muestra vidas, monedas y poder, leídos directamente del estado de Mario. Los datos de la sesión (nombre, tema, dificultad) se guardan en `localStorage`.
+
+## Archivos de la interfaz
+
+- `index.html`: portada, panel de configuración, modal de nombre, vista de juego y modales de quiz/resultado.
+- `assets/css/app.css`: diseño responsive, HUD, overlays, quiz, controles táctiles y menú del juego.
+- `assets/js/app.js`: navegación, persistencia, HUD, pausa/sonido, input táctil, pantalla completa y lógica del quiz.
+- `assets/js/quiz-bank.js`: preguntas por tema y dificultad.
+- `mario-play.html`: envoltorio que carga el juego original y comunica estados, estadísticas y eventos con la interfaz mediante `postMessage`.
+
+## Conectar otro juego
+
+La interfaz no conoce las reglas del juego: solo recibe mensajes y envía órdenes.
+
+```js
+Quest.useGame({
+    mount: function (container) {
+        // Crea tu juego dentro de container y devuelve una función de limpieza.
+        return function () { /* limpiar */ };
+    }
+});
+```
+
+Mensajes que entiende la interfaz (`window.parent.postMessage`):
+
+```js
+{ source: "marioquiz", type: "state", state: "map" }          // loading|title|map|level|win|lose
+{ source: "marioquiz", type: "stats", world: 2, coins: 8, lives: 3, power: "Grande" }
+{ source: "marioquiz", type: "level-complete" }
+{ source: "marioquiz", type: "quiz-request", item: "Hongo" }   // abre el quiz y pausa
+{ source: "marioquiz", type: "win" }
+{ source: "marioquiz", type: "lose" }
+```
+
+Órdenes que envía la interfaz al juego: `start`, `pause`, `mute`, `key`, `quiz-result`.
+
+API adicional para integraciones: `Quest.toggleFullscreen()`, `Quest.openGameMenu()`, `Quest.closeGameMenu()`, `Quest.setTouchMode(value)`, `Quest.getSettings()`.
+
+## Música
+
+La música usa HTML5 Audio (MP3) y funciona en Chrome, Edge, Firefox, Safari y sus versiones móviles. Los navegadores bloquean el audio hasta la primera interacción, así que la música arranca con la primera tecla, clic o toque. El botón de sonido del HUD silencia o reactiva música y efectos.
+
+## Controles originales
+
+- **S**: empezar / entrar al nivel / saltar
+- **← →**: moverse
+- **A**: correr y disparar (con flor de fuego)
+
+---
+
+Portado de la versión Java de Notch (Markus Persson).
